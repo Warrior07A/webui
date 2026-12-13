@@ -12,6 +12,7 @@ import GetFTSLinkUseCase from '@/lib/core/use-case/get-fts-link-usecase';
 
 import GetFTSLinkPresenter from '@/lib/infrastructure/presenter/get-fts-link-presenter';
 import RequestGatewayOutputPort from '@/lib/core/port/secondary/request-gateway-output-port';
+import { ftsMonitoringPath } from '@/lib/infrastructure/config/config-readers';
 import { FTSLinkViewModel } from '../../data/view-model/request';
 
 export default class GetFTSLinkFeature extends BaseFeature<
@@ -29,7 +30,7 @@ export default class GetFTSLinkFeature extends BaseFeature<
             USECASE_FACTORY: USECASE_FACTORY.GET_FTS_LINK,
             INPUT_PORT: INPUT_PORT.GET_FTS_LINK,
         };
-        const useCaseConstructorArgs = [requestGateway];
+        const useCaseConstructorArgs = [requestGateway, ftsMonitoringPath];
         super('GetFTSLink', GetFTSLinkController, GetFTSLinkUseCase, useCaseConstructorArgs, GetFTSLinkPresenter, false, symbols);
     }
 }

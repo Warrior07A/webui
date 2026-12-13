@@ -4,16 +4,21 @@ import { AuthenticatedRequestModel } from '@/lib/sdk/usecase-models';
 
 import { GetFTSLinkError, GetFTSLinkRequest, GetFTSLinkResponse } from '@/lib/core/usecase-models/get-fts-link-usecase-models';
 import { GetFTSLinkInputPort, type GetFTSLinkOutputPort } from '@/lib/core/port/primary/get-fts-link-ports';
+import type { ConfigReader } from '../entity/app-config';
 import type RequestGatewayOutputPort from '../port/secondary/request-gateway-output-port';
 import { RequestDTO } from '../dto/request-dto';
-import { createDefaultFTSUrl } from '../utils/fts-link-utils';
+import { createFTSUrl } from '../utils/fts-link-utils';
 
 @injectable()
 export default class GetFTSLinkUseCase
     extends BaseSingleEndpointUseCase<AuthenticatedRequestModel<GetFTSLinkRequest>, GetFTSLinkResponse, GetFTSLinkError, RequestDTO>
     implements GetFTSLinkInputPort
 {
-    constructor(protected readonly presenter: GetFTSLinkOutputPort, private readonly gateway: RequestGatewayOutputPort) {
+    constructor(
+        protected readonly presenter: GetFTSLinkOutputPort,
+        private readonly gateway: RequestGatewayOutputPort,
+        private readonly ftsMonitoringPath: ConfigReader<string | undefined>,
+    ) {
         super(presenter);
     }
 
@@ -66,7 +71,7 @@ export default class GetFTSLinkUseCase
             };
         }
 
-        const url = createDefaultFTSUrl(dto.data.external_host, dto.data.external_id);
+        const url = createFTSUrl(dto.data.external_host, dto.data.external_id, this.ftsMonitoringPath());
 
         const responseModel: GetFTSLinkResponse = {
             url: url,

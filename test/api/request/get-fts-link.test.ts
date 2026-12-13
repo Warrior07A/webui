@@ -9,7 +9,32 @@ import { createHttpMocks } from 'test/fixtures/http-fixtures';
 import MockRucioServerFactory, { MockEndpoint } from 'test/fixtures/rucio-server';
 
 describe('GET FTS link API Test', () => {
-    beforeEach(() => {
+    const originalMonitoringPath = process.env.FTS_MONITORING_PATH;
+    const cases = [
+        {
+            description: 'uses the legacy FTS 3 monitoring path when unset',
+            externalHost: 'https://fts:8446',
+            monitoringPath: undefined,
+            expectedUrl: 'https://fts:8449/ftsmon/#/job/71ce2e5a-536f-11f0-bb60-2a078b4f5cd0',
+        },
+        {
+            description: 'uses the configured FTS 4 monitoring path',
+            externalHost: 'https://fts4-cms.cern.ch:8446',
+            monitoringPath: '/fts/webui',
+            expectedUrl: 'https://fts4-cms.cern.ch:8449/fts/webui/#/job/71ce2e5a-536f-11f0-bb60-2a078b4f5cd0',
+        },
+    ];
+
+    afterEach(() => {
+        fetchMock.dontMock();
+        if (originalMonitoringPath === undefined) delete process.env.FTS_MONITORING_PATH;
+        else process.env.FTS_MONITORING_PATH = originalMonitoringPath;
+    });
+
+    test.each(cases)('$description', async ({ externalHost, monitoringPath, expectedUrl }) => {
+        if (monitoringPath === undefined) delete process.env.FTS_MONITORING_PATH;
+        else process.env.FTS_MONITORING_PATH = monitoringPath;
+
         fetchMock.doMock();
         const requestMock = {
             source_rse_id: 'cc28f83ca733482d81f80ba7e6cdd7db',
@@ -43,7 +68,7 @@ describe('GET FTS link API Test', () => {
             submitter_id: null,
             requested_at: null,
             scope: 'test',
-            external_host: 'https://fts:8446',
+            external_host: externalHost,
             md5: 'c495e4f8272b0c6f0249856922d854ab',
             last_processed_by: null,
             priority: 3,
@@ -78,13 +103,8 @@ describe('GET FTS link API Test', () => {
         };
 
         MockRucioServerFactory.createMockRucioServer(true, [getRequestEndpoint]);
-    });
-    afterEach(() => {
-        fetchMock.dontMock();
-    });
 
-    test('it should form url for the request', async () => {
-        const { req, res, session } = await createHttpMocks('/api/feature/get-fts-link?scope=test&name=file2&rse=XRD2', 'GET', {});
+        const { res } = await createHttpMocks('/api/feature/get-fts-link?scope=test&name=file2&rse=XRD2', 'GET', {});
         const getFTSLinkController = appContainer.get<BaseController<GetFTSLinkControllerParameters, GetFTSLinkRequest>>(CONTROLLERS.GET_FTS_LINK);
         const getFTSLinkControllerParameters: GetFTSLinkControllerParameters = {
             rucioAuthToken: MockRucioServerFactory.VALID_RUCIO_TOKEN,
@@ -97,7 +117,7 @@ describe('GET FTS link API Test', () => {
         const data = await res._getJSONData();
         expect(data).toEqual({
             status: 'success',
-            url: 'https://fts:8449/ftsmon/#/job/71ce2e5a-536f-11f0-bb60-2a078b4f5cd0',
+            url: expectedUrl,
         } as FTSLinkViewModel);
     });
 });

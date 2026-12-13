@@ -67,6 +67,11 @@ export const serverEnvSchema = clientEnvSchema
         LIST_DIDS_INITIAL_PATTERN: optionalString,
 
         // External integrations
+        FTS_MONITORING_PATH: optionalString
+            .refine(value => value === undefined || /^\/(?!\/)[^?#\\\s]*$/.test(value), {
+                error: 'must be an absolute pathname without a query or fragment',
+            })
+            .transform(value => value?.replace(/\/+$/, '')),
         FEATURE_DDM_DASHBOARD: envBoolean(false),
         DDM_DASHBOARD_BASE_URL: optionalUrl,
         // Only validated when their feature is enabled, see validateFeatureBaseUrls

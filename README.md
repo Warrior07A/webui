@@ -116,6 +116,7 @@ All variables are validated with Zod in [`src/lib/infrastructure/config/env.serv
 | `PARAMS_ENCODING_ENABLED` | Encode URL parameters sent to Rucio (DID names with `/` or `+`) | `false` |
 | `RULE_ACTIVITY` | Activity of rules created in the WebUI | `User Subscriptions` |
 | `LIST_DIDS_INITIAL_PATTERN` | Initial pattern on the DID list page, e.g. `scope:name` | |
+| `FTS_MONITORING_PATH` | Full pathname before `/#/job/` in FTS monitoring links. Set `FTS_MONITORING_PATH=/fts/webui` for FTS 4. | `/ftsmon` |
 | `FEATURE_DDM_DASHBOARD` / `DDM_DASHBOARD_BASE_URL` | Links to a DDM Grafana dashboard; the URL is required when enabled | `false` |
 | `AMI_BASE_URL` | ATLAS AMI instance for tag links | `https://atlas-ami.cern.ch` |
 | `PANDA_BASE_URL` | BigPanDA monitor for task links | `https://bigpanda.cern.ch` |

@@ -25,6 +25,8 @@ export const siteHeaderSettings: ConfigReader<SiteHeaderSettings> = () => {
     return { projectUrl: env.PROJECT_URL, rucioAuthHost: env.RUCIO_AUTH_HOST };
 };
 
+export const ftsMonitoringPath: ConfigReader<string | undefined> = () => getServerEnv().FTS_MONITORING_PATH;
+
 export const ddmDashboardSettings: ConfigReader<DDMDashboardSettings> = () => {
     const env = getServerEnv();
     return { enabled: env.FEATURE_DDM_DASHBOARD, baseUrl: env.DDM_DASHBOARD_BASE_URL };
